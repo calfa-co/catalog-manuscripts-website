@@ -907,10 +907,22 @@ main:focus {
   object-fit: contain;
 }
 
+.title-row {
+  max-width: 980px;
+
+  margin-top: 16px;
+
+  display: flex;
+  align-items: baseline;
+
+  gap: 16px;
+}
+
 .manuscript-header h1 {
   max-width: 900px;
+  min-width: 0;
 
-  margin: 16px 0 0;
+  margin: 0;
 
   color: var(--ink);
 
@@ -1171,18 +1183,26 @@ main:focus {
 }
 
 /*
- * Per-field report link: revealed on row hover, always
- * visible on keyboard focus and on touch screens.
+ * "Correct" button of a text: revealed when the mouse is over
+ * the text, always visible on keyboard focus, on touch screens
+ * and while the text is being corrected.
  */
-.field-report-link {
+.field-correct-button {
   flex: 0 0 auto;
 
-  color: var(--accent);
+  padding: 0;
 
+  color: var(--accent);
+  background: none;
+
+  border: 0;
+
+  font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 500;
+  line-height: 1.5;
 
-  text-decoration: none;
+  cursor: pointer;
 
   opacity: 0;
 
@@ -1190,24 +1210,133 @@ main:focus {
     opacity 100ms ease;
 }
 
-.field-row:hover .field-report-link,
-.field-report-link:focus-visible {
+.field-row:hover .field-correct-button,
+.title-row:hover .field-correct-button,
+.field-correct-button:focus-visible,
+.field-correct-button-active {
   opacity: 1;
 }
 
-.field-report-link:hover {
+.field-correct-button:hover {
   text-decoration: underline;
 }
 
 @media (hover: none) {
-  .field-report-link {
+  .field-correct-button {
     opacity: 1;
   }
 }
 
+/* Takes the place of a text while it is being corrected. */
+.field-editor {
+  width: 100%;
+  min-height: 3.2em;
+  max-height: 60vh;
+
+  padding: 8px 10px;
+
+  display: block;
+
+  color: var(--ink);
+  background: var(--bg);
+
+  border:
+    1px solid var(--rule-strong);
+
+  border-radius: var(--radius);
+
+  font-family: var(--font-text);
+  font-size: 1rem;
+
+  line-height: 1.7;
+
+  field-sizing: content;
+
+  resize: vertical;
+}
+
 
 /* =========================================================
-   Correction bar
+   Correction being written
+   ========================================================= */
+
+.correction-bar {
+  position: sticky;
+  bottom: 0;
+
+  z-index: 50;
+
+  margin-top: 32px;
+
+  padding: 12px 18px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 10px 16px;
+
+  background: var(--bg);
+
+  border:
+    1px solid var(--rule-strong);
+
+  box-shadow:
+    0 -4px 16px rgb(var(--ink-rgb) / 0.1);
+}
+
+.correction-bar p {
+  flex: 1 1 240px;
+
+  margin: 0;
+
+  color: var(--ink-2);
+
+  font-size: 0.875rem;
+}
+
+.correction-note {
+  flex: 1 1 200px;
+
+  min-width: 0;
+  min-height: 36px;
+
+  padding: 5px 10px;
+
+  color: var(--ink);
+  background: var(--bg);
+
+  border:
+    1px solid var(--rule);
+
+  border-radius: var(--radius);
+
+  font-family: var(--font-ui);
+  font-size: 1rem;
+}
+
+.correction-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.correction-bar-actions button {
+  font-family: var(--font-ui);
+
+  cursor: pointer;
+}
+
+.correction-bar-actions button:disabled {
+  opacity: 0.5;
+
+  cursor: default;
+}
+
+
+/* =========================================================
+   General report
    ========================================================= */
 
 .correction-section {

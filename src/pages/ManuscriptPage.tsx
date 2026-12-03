@@ -10,6 +10,13 @@ import {
   useParams,
 } from 'react-router-dom'
 
+import CorrectionBar from '../components/CorrectionBar'
+
+import {
+  CorrectButton,
+  FieldEditor,
+} from '../components/FieldCorrection'
+
 import SourceViewer from '../components/SourceViewer'
 
 import {
@@ -24,6 +31,11 @@ import {
 import {
   useDocumentTitle,
 } from '../hooks/useDocumentTitle'
+
+import {
+  buildIssueUrl,
+  type FieldChange,
+} from '../utils/correction'
 
 import {
   formatDateRange,
@@ -45,6 +57,7 @@ const FIELD_LABELS: Record<
   string,
   string
 > = {
+  titre: 'Title',
   reference: 'Reference',
   genre_id: 'Genre',
 
@@ -308,130 +321,72 @@ function formatDate(
 
 
 /* =========================================================
-   GitHub correction report
+   Corrections
    ========================================================= */
 
-/*
- * GitHub rejects issue URLs longer than about 8,000
- * characters. Long field values are therefore quoted in
- * part, with a link to the full source record.
- */
-const QUOTE_LENGTHS = [800, 300, 0]
-
-const MAX_ISSUE_URL_LENGTH = 7000
-
-function quoteFieldValue(
-  value: string,
-  maxLength: number,
-  sourceUrl: string,
+function getFieldLabel(
+  field: string,
 ): string {
-  if (value.length <= maxLength) {
-    return value
-  }
-
-  const note =
-    `_Value truncated (${value.length.toLocaleString('en')} characters). ` +
-    `Full value in the source record: ${sourceUrl}_`
-
-  if (maxLength === 0) {
-    return note
-  }
-
-  return (
-    `${value.slice(0, maxLength).trimEnd()} […]` +
-    `\n\n${note}`
-  )
+  return FIELD_LABELS[field] || field
 }
 
-function buildIssueUrl(
+
+function getChanges(
   record: ManuscriptRecord,
-  repository: string,
-  sourceUrl: string,
-  options?: {
-    field?: string
-    value?: unknown
-    imageUrl?: string
-  },
-): string {
-  let url = ''
+  drafts: Record<string, string>,
+): FieldChange[] {
+  const changes: FieldChange[] = []
 
-  for (const quoteLength of QUOTE_LENGTHS) {
-    url = buildIssueUrlWithQuote(
-      record,
-      repository,
-      sourceUrl,
-      quoteLength,
-      options,
-    )
+  for (
+    const [field, after] of
+    Object.entries(drafts)
+  ) {
+    const before =
+      record.fields[field]
 
-    if (url.length <= MAX_ISSUE_URL_LENGTH) {
-      break
+    if (
+      typeof before === 'string' &&
+      before !== after
+    ) {
+      changes.push({
+        field,
+        label: getFieldLabel(field),
+        before,
+        after,
+      })
     }
   }
 
-  return url
+  return changes
 }
 
-function buildIssueUrlWithQuote(
+
+/*
+ * A general report, for anything that the "Correct" buttons
+ * cannot express. It is read by an editor, not by a program.
+ */
+function buildReportUrl(
   record: ManuscriptRecord,
   repository: string,
-  sourceUrl: string,
-  quoteLength: number,
-  options?: {
-    field?: string
-    value?: unknown
-    imageUrl?: string
-  },
+  imageUrl?: string,
 ): string {
-  const field =
-    options?.field
-
-  const fieldLabel =
-    field
-      ? FIELD_LABELS[field] ||
-        field
-      : undefined
-
-  const title =
-    fieldLabel
-      ? `[${record.id}] Correction: ${fieldLabel}`
-      : `[${record.id}] Catalogue correction`
-
   let body = `## Manuscript
 
 **Record:** ${record.id}
 **Collection:** ${record.source}
 **Catalogue number:** ${record.number}
 **Volume:** ${record.volume}
-`
 
-  if (fieldLabel) {
-    body += `
-## Field
-
-**Field:** ${fieldLabel}
-
-**Current extracted value:**
-
-${quoteFieldValue(
-  formatFieldValue(options?.value),
-  quoteLength,
-  sourceUrl,
-)}
-`
-  } else {
-    body += `
 ## Field
 
 Which field contains the problem?
 `
-  }
 
-  if (options?.imageUrl) {
+  if (imageUrl) {
     body += `
 ## Source catalogue image
 
-${options.imageUrl}
+${imageUrl}
 `
   }
 
@@ -449,15 +404,81 @@ Add any supporting information or explanation here.
 ${window.location.href}
 `
 
-  const params =
-    new URLSearchParams({
-      title,
+  return buildIssueUrl(
+    repository,
+    {
+      title: `[${record.id}] Catalogue correction`,
       body,
-    })
+    },
+  )
+}
+
+
+/* =========================================================
+   One field of the record
+   ========================================================= */
+
+function FieldRow({
+  field,
+  value,
+  draft,
+  onDraft,
+}: {
+  field: string
+  value: unknown
+  /* New text, while the field is being corrected. */
+  draft: string | undefined
+  onDraft: (
+    field: string,
+    text: string | null,
+  ) => void
+}) {
+  const label =
+    getFieldLabel(field)
+
+  const editing =
+    draft !== undefined
 
   return (
-    `${repository}/issues/new?` +
-    params.toString()
+    <div className="field-row">
+
+      <dt>
+
+        <span>
+          {label}
+        </span>
+
+        {typeof value === 'string' && (
+          <CorrectButton
+            label={label}
+            editing={editing}
+            onClick={() =>
+              onDraft(
+                field,
+                editing ? null : value,
+              )
+            }
+          />
+        )}
+
+      </dt>
+
+
+      <dd lang="hy">
+        {editing ? (
+          <FieldEditor
+            label={label}
+            text={draft}
+            onChange={(text) =>
+              onDraft(field, text)
+            }
+          />
+        ) : (
+          formatFieldValue(value)
+        )}
+      </dd>
+
+    </div>
   )
 }
 
@@ -516,6 +537,40 @@ function ManuscriptView({
   ] =
     useState<string | undefined>(
       undefined,
+    )
+
+  /*
+   * Fields being corrected, with their new text.
+   */
+  const [
+    drafts,
+    setDrafts,
+  ] =
+    useState<Record<string, string>>(
+      {},
+    )
+
+  /* A null text cancels the correction of the field. */
+  const setDraft =
+    useCallback(
+      (
+        field: string,
+        text: string | null,
+      ) => {
+        setDrafts((current) => {
+          const next =
+            { ...current }
+
+          if (text === null) {
+            delete next[field]
+          } else {
+            next[field] = text
+          }
+
+          return next
+        })
+      },
+      [],
     )
 
 
@@ -727,15 +782,20 @@ function ManuscriptView({
       record.id,
     )
 
-  const genericIssueUrl =
-    buildIssueUrl(
+  const reportUrl =
+    buildReportUrl(
       record,
       collection.repository,
-      sourceRecordUrl,
-      {
-        imageUrl:
-          activeImageUrl,
-      },
+      activeImageUrl,
+    )
+
+  const title =
+    record.fields.titre
+
+  const changes =
+    getChanges(
+      record,
+      drafts,
     )
 
   const fullDate =
@@ -814,16 +874,48 @@ function ManuscriptView({
         </div>
 
 
-        <h1
-          lang={
-            record.title
-              ? 'hy'
-              : undefined
-          }
-        >
-          {record.title ||
-            UNTITLED}
-        </h1>
+        <div className="title-row">
+
+          {drafts.titre === undefined ? (
+            <h1
+              lang={
+                record.title
+                  ? 'hy'
+                  : undefined
+              }
+            >
+              {record.title ||
+                UNTITLED}
+            </h1>
+          ) : (
+            <FieldEditor
+              label={getFieldLabel('titre')}
+              text={drafts.titre}
+              onChange={(text) =>
+                setDraft('titre', text)
+              }
+            />
+          )}
+
+          {typeof title === 'string' &&
+            title !== '' && (
+              <CorrectButton
+                label={getFieldLabel('titre')}
+                editing={
+                  drafts.titre !== undefined
+                }
+                onClick={() =>
+                  setDraft(
+                    'titre',
+                    drafts.titre === undefined
+                      ? title
+                      : null,
+                  )
+                }
+              />
+            )}
+
+        </div>
 
 
         <div className="manuscript-summary">
@@ -892,7 +984,7 @@ function ManuscriptView({
         <div className="record-actions">
 
           <a
-            href={genericIssueUrl}
+            href={reportUrl}
             target="_blank"
             rel="noreferrer"
             className="primary-action"
@@ -1013,84 +1105,17 @@ function ManuscriptView({
                   <dl className="field-list">
 
                     {visibleFields.map(
-                      (key) => {
-                        const value =
-                          record.fields[
-                            key
-                          ]
-
-                        const issueUrl =
-                          buildIssueUrl(
-                            record,
-                            collection.repository,
-                            sourceRecordUrl,
-                            {
-                              field:
-                                key,
-
-                              value,
-
-                              /*
-                               * This is the important part:
-                               * the CURRENT scan is attached
-                               * to the correction report.
-                               */
-                              imageUrl:
-                                activeImageUrl,
-                            },
-                          )
-
-                        return (
-                          <div
-                            className="field-row"
-                            key={key}
-                          >
-
-                            <dt>
-
-                              <span>
-                                {FIELD_LABELS[
-                                  key
-                                ] ||
-                                  key}
-                              </span>
-
-
-                              <a
-                                href={
-                                  issueUrl
-                                }
-                                target="_blank"
-                                rel="noreferrer"
-                                className="field-report-link"
-                                aria-label={`Report an error in ${
-                                  FIELD_LABELS[
-                                    key
-                                  ] ||
-                                  key
-                                }`}
-                                title={`Report an error in ${
-                                  FIELD_LABELS[
-                                    key
-                                  ] ||
-                                  key
-                                }`}
-                              >
-                                Report
-                              </a>
-
-                            </dt>
-
-
-                            <dd lang="hy">
-                              {formatFieldValue(
-                                value,
-                              )}
-                            </dd>
-
-                          </div>
-                        )
-                      },
+                      (key) => (
+                        <FieldRow
+                          key={key}
+                          field={key}
+                          value={
+                            record.fields[key]
+                          }
+                          draft={drafts[key]}
+                          onDraft={setDraft}
+                        />
+                      ),
                     )}
 
                   </dl>
@@ -1121,74 +1146,15 @@ function ManuscriptView({
               <dl className="field-list">
 
                 {additionalFields.map(
-                  ([key, value]) => {
-                    const issueUrl =
-                      buildIssueUrl(
-                        record,
-                        collection.repository,
-                        sourceRecordUrl,
-                        {
-                          field:
-                            key,
-
-                          value,
-
-                          imageUrl:
-                            activeImageUrl,
-                        },
-                      )
-
-                    return (
-                      <div
-                        className="field-row"
-                        key={key}
-                      >
-
-                        <dt>
-
-                          <span>
-                            {FIELD_LABELS[
-                              key
-                            ] ||
-                              key}
-                          </span>
-
-
-                          <a
-                            href={
-                              issueUrl
-                            }
-                            target="_blank"
-                            rel="noreferrer"
-                            className="field-report-link"
-                            aria-label={`Report an error in ${
-                              FIELD_LABELS[
-                                key
-                              ] ||
-                              key
-                            }`}
-                            title={`Report an error in ${
-                              FIELD_LABELS[
-                                key
-                              ] ||
-                              key
-                            }`}
-                          >
-                            Report
-                          </a>
-
-                        </dt>
-
-
-                        <dd lang="hy">
-                          {formatFieldValue(
-                            value,
-                          )}
-                        </dd>
-
-                      </div>
-                    )
-                  },
+                  ([key, value]) => (
+                    <FieldRow
+                      key={key}
+                      field={key}
+                      value={value}
+                      draft={drafts[key]}
+                      onDraft={setDraft}
+                    />
+                  ),
                 )}
 
               </dl>
@@ -1199,6 +1165,24 @@ function ManuscriptView({
         </div>
 
       </div>
+
+      {/* ===================================================
+          Correction being written
+          =================================================== */}
+
+      {Object.keys(drafts).length > 0 && (
+        <CorrectionBar
+          record={record}
+          repository={
+            collection.repository
+          }
+          changes={changes}
+          imageUrl={activeImageUrl}
+          onClose={() =>
+            setDrafts({})
+          }
+        />
+      )}
 
 
       {/* ===================================================
@@ -1214,7 +1198,7 @@ function ManuscriptView({
 
 
         <a
-          href={genericIssueUrl}
+          href={reportUrl}
           target="_blank"
           rel="noreferrer"
           className="report-button"

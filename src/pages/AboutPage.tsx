@@ -94,7 +94,7 @@ export default function AboutPage() {
           Vienna and Venice. It also serves as a basis for
           enriching the records over time: the platform is built
           for collaborative correction, and any field can be
-          reported from its record. All the data are openly
+          corrected from its record. All the data are openly
           available on{' '}
           <a
             href={DATA_REPOSITORIES_URL}
@@ -310,9 +310,9 @@ export default function AboutPage() {
 
             <p>
               The platform is also a proofreading tool. Any field
-              can be reported from its record; reports are filed as
-              issues on the GitHub repository of the collection,
-              and every correction is checked before it is
+              can be corrected from its record; corrections are
+              filed as issues on the GitHub repository of the
+              collection, and each one is checked before it is
               published.
             </p>
           </section>
@@ -371,9 +371,9 @@ export default function AboutPage() {
             <h2>Contact</h2>
 
             <p>
-              To correct a record, use “Report a typo or error” on
-              its page, or the report link next to any field. For
-              any other question about the project, write to Calfa
+              To correct a record, use the “Correct” button next
+              to any text, or “Report a typo or error” for anything
+              else. For any other question, write to Calfa
               through{' '}
               <a
                 href={CONTACT_URL}

@@ -2,7 +2,7 @@
 
 A digital edition of the printed catalogues of Armenian manuscripts of Jerusalem, Vienna and Venice, published by [Calfa](https://calfa.fr) at **https://catalogs.calfa.fr**.
 
-The catalogues were machine-read (OCR and vision-language models developed by Calfa) and turned into structured records. Each record can be compared with the scan of the printed catalogue page, and errors can be reported field by field.
+The catalogues were machine-read (OCR and vision-language models developed by Calfa) and turned into structured records. Each record can be compared with the scan of the printed catalogue page, and errors can be corrected field by field.
 
 ## Data
 
@@ -14,6 +14,6 @@ The records of each collection are published in their own repository:
 | Mekhitarist Congregation of Vienna | `W` | [calfa-co/catalog-manuscripts-vienna](https://github.com/calfa-co/catalog-manuscripts-vienna) |
 | Mekhitarist Congregation of Venice | `V` | [calfa-co/catalog-manuscripts-venice](https://github.com/calfa-co/catalog-manuscripts-venice) |
 
-Corrections are collected as GitHub issues on the data repository of the collection concerned.
+Corrections are collected as GitHub issues on the data repository of the collection concerned. A workflow turns each one into a pull request for an editor to review.
 
 The data are released under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) licence.
