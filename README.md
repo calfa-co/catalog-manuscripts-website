@@ -18,11 +18,19 @@ Corrections are collected as GitHub issues on the data repository of the collect
 
 ## Use with an AI assistant
 
-The catalogues can be searched and read from Claude, Vibe, ChatGPT or any assistant that accepts MCP connectors. In the settings of the assistant, add a custom connector with this address. No account is needed, and nothing can be changed.
+Ask the catalogues in your own words from any AI assistant that accepts MCP connectors, such as Claude or Vibe.
 
-```
-https://catalogs-mcp.calfa.fr/mcp
-```
+1. In the settings of the assistant, add a custom connector with this address:
+
+   ```
+   https://catalogs-mcp.calfa.fr/mcp
+   ```
+
+2. Ask your question, in any language. For example:
+
+   > At San Lazzaro, are more manuscripts written in բոլորգիր or in նոտրգիր?
+
+No account is needed, and nothing can be changed. Assistants make mistakes: check the records they cite.
 
 ## Licence
 

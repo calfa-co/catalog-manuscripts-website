@@ -14,6 +14,8 @@ import {
 } from '../config/collections'
 import { SITE } from '../config/site'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import AssistantTip from '../components/AssistantTip'
+
 import { getCatalog } from '../services/catalog'
 import {
   formatDateRange,
@@ -443,6 +445,8 @@ export default function CatalogPage({
               )}
             </p>
           )}
+
+          {!collectionCode && <AssistantTip />}
 
         </div>
       </section>

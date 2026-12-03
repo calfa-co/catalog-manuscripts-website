@@ -6,6 +6,11 @@ import {
 } from 'react-router-dom'
 
 import {
+  EXAMPLE_QUESTION,
+  MCP_URL,
+} from '../config/assistants'
+
+import {
   COLLECTION_CODES,
   COLLECTIONS,
 } from '../config/collections'
@@ -51,8 +56,6 @@ const DATA_REPOSITORIES_URL =
   'https://github.com/orgs/calfa-co/repositories?q=catalog-manuscripts'
 
 const CONTACT_URL = 'https://calfa.fr/contact'
-
-const MCP_URL = 'https://catalogs-mcp.calfa.fr/mcp'
 
 const LICENCE = {
   name: 'CC BY-NC 4.0',
@@ -325,8 +328,8 @@ export default function AboutPage() {
 
             <p>
               The catalogues can be searched and read from an AI
-              assistant such as Claude, Vibe or ChatGPT, through an
-              MCP connector. It is open to everyone, needs no
+              assistant that accepts MCP connectors, such as Claude
+              or Vibe. The connector is open to everyone, needs no
               account, and changes nothing.
             </p>
 
@@ -341,9 +344,8 @@ export default function AboutPage() {
 
             <p>
               Then ask a question in your own language, such as
-              “Which manuscripts were copied in Caffa in the 15th
-              century?” Assistants make mistakes: check the answer
-              in the records it cites.
+              “{EXAMPLE_QUESTION}” Assistants make mistakes: check
+              the answer in the records it cites.
             </p>
           </section>
 
