@@ -16,4 +16,14 @@ The records of each collection are published in their own repository:
 
 Corrections are collected as GitHub issues on the data repository of the collection concerned. A workflow turns each one into a pull request for an editor to review.
 
+## Use with an AI assistant
+
+The catalogues can be searched and read from Claude, Vibe, ChatGPT or any assistant that accepts MCP connectors. In the settings of the assistant, add a custom connector with this address. No account is needed, and nothing can be changed.
+
+```
+https://catalogs-mcp.calfa.fr/mcp
+```
+
+## Licence
+
 The data are released under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) licence.

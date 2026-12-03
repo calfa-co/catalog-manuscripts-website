@@ -32,6 +32,7 @@ const SECTIONS = [
   { id: 'project', title: 'Project' },
   { id: 'sources', title: 'Sources' },
   { id: 'methodology', title: 'Methodology' },
+  { id: 'assistants', title: 'AI assistants' },
   { id: 'team', title: 'Team' },
   { id: 'citation', title: 'Citation' },
   { id: 'contact', title: 'Contact' },
@@ -50,6 +51,8 @@ const DATA_REPOSITORIES_URL =
   'https://github.com/orgs/calfa-co/repositories?q=catalog-manuscripts'
 
 const CONTACT_URL = 'https://calfa.fr/contact'
+
+const MCP_URL = 'https://catalogs-mcp.calfa.fr/mcp'
 
 const LICENCE = {
   name: 'CC BY-NC 4.0',
@@ -314,6 +317,33 @@ export default function AboutPage() {
               filed as issues on the GitHub repository of the
               collection, and each one is checked before it is
               published.
+            </p>
+          </section>
+
+          <section id="assistants" className="about-section">
+            <h2>AI assistants</h2>
+
+            <p>
+              The catalogues can be searched and read from an AI
+              assistant such as Claude, Vibe or ChatGPT, through an
+              MCP connector. It is open to everyone, needs no
+              account, and changes nothing.
+            </p>
+
+            <p>
+              In the settings of the assistant, add a custom
+              connector with this address:
+            </p>
+
+            <blockquote className="about-citation">
+              <code>{MCP_URL}</code>
+            </blockquote>
+
+            <p>
+              Then ask a question in your own language, such as
+              “Which manuscripts were copied in Caffa in the 15th
+              century?” Assistants make mistakes: check the answer
+              in the records it cites.
             </p>
           </section>
 
